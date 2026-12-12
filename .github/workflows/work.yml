@@ -1,0 +1,30 @@
+name: Build pack
+
+on:
+  workflow_dispatch:
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download files with curl
+        run: |
+          mkdir -p downloads
+          cd downloads
+          for url in \
+            "http://www.win3x.org/oswin/updates_ts400.zip" \
+            "http://www.win3x.org/oswin/sp4_128bit_ts400i_en.zip" \
+            "http://www.win3x.org/oswin/sp5_128bit_ts400i_en.zip"
+          do
+            echo "Downloading $url"
+            curl -fL --retry 3 --retry-delay 5 -O "$url"
+          done
+          echo "--- Files ---"
+          ls -lh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: win3x-downloads
+          path: downloads/
+          if-no-files-found: error
